@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Кабинет Ученика</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <!-- Отображаем имя ученика -->
+        <h2>🎓 Кабинет ученика: <span th:text="${user.lastName + ' ' + user.firstName}"></span></h2>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="btn btn-outline-danger">Выйти</button>
+        </form>
+    </div>
+
+    <!-- Форма вступления -->
+    <div class="card shadow-sm mb-5">
+        <div class="card-body">
+            <h5 class="card-title">Вступить в новую группу</h5>
+            <form th:action="@{/student/join}" method="post" class="d-flex gap-2 mt-3">
+                <input type="text" name="groupCode" class="form-control form-control-lg text-center" placeholder="Введите код (например 123-456)" required>
+                <button type="submit" class="btn btn-success px-4">Вступить</button>
+            </form>
+            <div th:if="${param.success}" class="alert alert-success mt-2">Вы успешно зачислены!</div>
+            <div th:if="${param.error}" class="alert alert-danger mt-2">Ошибка: Группа не найдена.</div>
+        </div>
+    </div>
+
+    <h4>Мои учебные группы</h4>
+    <div class="row mt-3">
+        <!-- ВАЖНО: th:each="group : ${myGroups}" должен совпадать с контроллером -->
+        <div th:each="group : ${myGroups}" class="col-md-4 mb-4">
+            <div class="card border-success shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title fw-bold" th:text="${group.name}">Название группы</h5>
+                    <p class="text-muted mb-3">
+                        Преподаватель: <span th:text="${group.teacher.lastName + ' ' + group.teacher.firstName}"></span>
+                    </p>
+                    <button class="btn btn-primary w-100">📅 Моя посещаемость</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Если групп нет -->
+        <div th:if="${myGroups.isEmpty()}" class="col-12 text-center text-muted">
+            <p>Вы еще не вступили ни в одну группу.</p>
+        </div>
+    </div>
+</div>
+</body>
+</html>l>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Отметки группы</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <a th:href="@{/teacher/group/{id}(id=${group.id})}" class="btn btn-outline-secondary mb-2">← Назад к расписанию</a>
+            <h2>Управление посещаемостью</h2>
+            <h5 class="text-muted" th:text="'Группа: ' + ${group.name} + ' | Пара: ' + ${#temporals.format(lesson.startTime, 'dd.MM.yyyy HH:mm')}"></h5>
+        </div>
+        <a th:href="@{/teacher/lesson/{id}/qr(id=${lesson.id})}" target="_blank" class="btn btn-dark btn-lg">📺 Запустить QR-код</a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>ФИО Ученика</th>
+                    <th>Email</th>
+                    <th>Текущий статус</th>
+                    <th>Изменить статус</th>
+                </tr>
+                <tbody>
+                <!-- Проходимся по всем студентам группы -->
+                <tr th:each="student : ${students}">
+                    <td class="align-middle" th:text="${student.lastName + ' ' + student.firstName}"></td>
+                    <td class="align-middle text-muted" th:text="${student.email}"></td>
+
+                    <!-- 1. ВЫВОД ТЕКУЩЕГО СТАТУСА -->
+                    <td class="align-middle">
+                        <div th:with="att=${attendanceMap.get(student.id)}">
+                            <!-- Если ученик ВООБЩЕ не сканировал код, он считается отсутствующим (Н) -->
+                            <span th:if="${att == null}" class="badge bg-danger fs-6">Н (Не пришел)</span>
+
+                            <!-- Если сканировал или учитель поменял статус: -->
+                            <span th:if="${att != null && att.status.name() == 'PRESENT'}" class="badge bg-success fs-6">Пришел вовремя</span>
+                            <span th:if="${att != null && att.status.name() == 'LATE'}" class="badge bg-warning text-dark fs-6">Опоздал</span>
+                            <span th:if="${att != null && att.status.name() == 'ABSENT'}" class="badge bg-danger fs-6">Н (Отсутствует)</span>
+                            <span th:if="${att != null && att.status.name() == 'EXCUSED'}" class="badge bg-info text-dark fs-6">Уважительная (У)</span>
+                            <span th:if="${att != null && att.status.name() == 'TRUSTED'}" class="badge bg-primary fs-6">Верю (Был)</span>
+                        </div>
+                    </td>
+
+                    <!-- 2. ФОРМА ИЗМЕНЕНИЯ СТАТУСА ДЛЯ УЧИТЕЛЯ -->
+                    <td class="align-middle">
+                        <form th:action="@{/teacher/lesson/{lessonId}/attendance/{studentId}(lessonId=${lesson.id}, studentId=${student.id})}" method="post" class="d-flex gap-2 mb-0">
+                            <!-- Учитель может выбрать ТОЛЬКО эти два статуса -->
+                            <select name="status" class="form-select form-select-sm" style="width: auto;">
+                                <option value="EXCUSED">Уважительная (У)</option>
+                                <option value="TRUSTED">Верю (Не смог просканировать)</option>
+                                <!-- Добавим возможность вручную поставить Н, если вдруг нужно отменить "Верю" -->
+                                <option value="ABSENT">Отменить (Поставить Н)</option>
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">Применить</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+            <div th:if="${students.isEmpty()}" class="p-4 text-center text-muted">
+                В этой группе пока нет ни одного ученика. Дайте им код <b><span th:text="${group.code}"></span></b> для вступления!
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

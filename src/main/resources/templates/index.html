@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Выбор роли</title>
+    <!-- Подключаем Bootstrap, чтобы стили не "ехали" -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<!-- Тот самый container для отступов -->
+<div class="container text-center mt-5">
+    <h1 class="mb-5">Добро пожаловать! Кто вы?</h1>
+
+    <div class="row g-4">
+        <!-- Кнопка Учитель -->
+        <div class="col-md-6">
+            <a href="/register?role=TEACHER" class="btn btn-outline-primary btn-lg p-5 w-100 shadow-sm">
+                <h2>👨‍🏫 Учитель</h2>
+                <p class="mb-0">Создавать группы и отмечать учеников</p>
+            </a>
+        </div>
+
+        <!-- Кнопка Ученик -->
+        <div class="col-md-6">
+            <a href="/register?role=STUDENT" class="btn btn-outline-success btn-lg p-5 w-100 shadow-sm">
+                <h2>🎓 Ученик</h2>
+                <p class="mb-0">Вступать в группы и сканировать коды</p>
+            </a>
+        </div>
+    </div>
+
+    <div class="mt-5">
+        <p class="text-muted">Уже есть аккаунт?
+            <a href="/login" class="btn btn-link fw-bold">Войти в систему</a>
+        </p>
+    </div>
+</div>
+</body>
+</html>

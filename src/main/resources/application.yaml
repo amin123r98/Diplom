@@ -1,0 +1,28 @@
+server:
+  port: 8080        # Порт, на котором будет работать сервис
+  address: 0.0.0.0  # Слушать все сетевые интерфейсы (все IP)
+
+
+
+spring:
+  application:
+    name: demo
+  datasource:
+    url: jdbc:postgresql://localhost:5432/attendance_db
+    username: postgres # твой логин в бд
+    password: root # твой пароль
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate # Hibernate не создает таблицы, это делает Flyway
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+
+# Секретный ключ для генерации и проверки QR кодов
+app:
+  qr-secret: "MySuperSecretKeyForQRCodeGeneration1234567890"
